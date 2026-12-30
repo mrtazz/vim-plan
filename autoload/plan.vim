@@ -180,6 +180,48 @@ function! plan#setupBuffer()
   execute 'lcd' g:PlanBaseDir
 endfunction
 
+function! plan#Archive()
+  let source = expand('%:p')
+  if &modified || &buftype !=# '' || getftype(source) !=# 'file' || expand('%:e') !=# 'md'
+    echoerr 'vim-plan: Open a saved Markdown note before archiving'
+    return
+  endif
+
+  " :lcd can resolve symlinks in the base directory.
+  let source = resolve(source)
+  let base = fnamemodify(resolve(g:PlanBaseDir), ':p')
+  let archive = simplify(resolve(base . g:PlanArchiveDir) . '/')
+  let active = 0
+  for dir in [s:notesDirectory, s:dailiesDirectory, s:weekliesDirectory]
+    let prefix = simplify(resolve(fnamemodify(dir, ':p')) . '/')
+    if stridx(archive, prefix) == 0
+      echoerr 'vim-plan: Keep the archive outside the active note directories'
+      return
+    endif
+    if stridx(source, prefix) == 0
+      let active = 1
+    endif
+  endfor
+  if !active || stridx(source, base) != 0 || stridx(archive, base) != 0 || archive ==# base
+    echoerr 'vim-plan: Only active notes can be archived within PlanBaseDir'
+    return
+  endif
+
+  let target = archive . strpart(source, strlen(base))
+  if getftype(target) !=# '' || bufloaded(target)
+    echoerr 'vim-plan: Archive destination already exists: ' . target
+    return
+  endif
+  call plan#EnsureDirectoryExists(fnamemodify(target, ':h'))
+  if rename(source, target) != 0
+    echoerr 'vim-plan: Could not archive ' . source
+    return
+  endif
+  execute 'keepalt file ' . fnameescape(target)
+  " Reload the new path so the next :write does not require a bang.
+  keepalt edit
+endfunction
+
 function! plan#FindTodos()
   call plan#setupBuffer()
   execute ':silent lgrep! "\- \[ \]" ' . s:dailiesDirectory . ' ' . s:notesDirectory
