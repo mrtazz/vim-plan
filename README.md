@@ -23,6 +23,7 @@ command! PlanNote :call plan#OpenNote()
 command! PlanMarkDone :call plan#MarkDone()
 command! PlanMarkCanceled :call plan#MarkCanceled()
 command! PlanMigrateToToday :call plan#MigrateToToday()
+command! PlanArchive :call plan#Archive()
 command! -nargs=1 PlanImportAsset :call plan#ImportAsset(<q-args>)
 ```
 
@@ -64,6 +65,17 @@ setting, to show me the newest daily notes first:
 " set rg as grep program
 set grepprg=rg\ --vimgrep\ --no-heading\ --smart-case\ --sortr=path
 ```
+
+### Archiving notes
+
+Use `:PlanArchive` on a saved Markdown note to move it out of the active
+directories searched by `:PlanFindTodos`. The buffer stays open at the new
+path. For example, `notes/project/meeting.md` becomes
+`archive/notes/project/meeting.md` under `g:PlanBaseDir`.
+
+The command also works on daily and weekly notes. It refuses unsaved edits
+and existing destinations. Only the note moves, so relative links to assets
+may need updating. Keep the archive separate from the active directories.
 
 ### Autosaving of notes
 Notes are saved periodically when the cursor is idle (in both normal and
@@ -235,6 +247,7 @@ let g:PlanNoteTemplate = get(g:, 'PlanNoteTemplate', "note.md")
 let g:PlanDailiesDir = get(g:, 'PlanDailiesDir', "dailies")
 let g:PlanWeekliesDir = get(g:, 'PlanWeekliesDir', "weeklies")
 let g:PlanNotesDir = get(g:, 'PlanNotesDir', "notes")
+let g:PlanArchiveDir = get(g:, 'PlanArchiveDir', "archive")
 " asset directory
 let g:PlanAssetsDirectory = get(g:, 'PlanAssetsDirectory', "assets")
 let g:PlanPromptForTitle = get(g:, 'PlanPromptForTitle', 0)

@@ -10,6 +10,7 @@ let g:PlanNoteTemplate = get(g:, 'PlanNoteTemplate', "note.md")
 let g:PlanDailiesDir = get(g:, 'PlanDailiesDir', "dailies")
 let g:PlanWeekliesDir = get(g:, 'PlanWeekliesDir', "weeklies")
 let g:PlanNotesDir = get(g:, 'PlanNotesDir', "notes")
+let g:PlanArchiveDir = get(g:, 'PlanArchiveDir', "archive")
 " asset directory
 let g:PlanAssetsDirectory = get(g:, 'PlanAssetsDirectory', "assets")
 
@@ -26,6 +27,7 @@ command! PlanMarkDone :call plan#MarkDone()
 command! PlanMarkCanceled :call plan#MarkCanceled()
 command! PlanMigrateToToday :call plan#MigrateToToday()
 command! PlanFindTodos :call plan#FindTodos()
+command! PlanArchive :call plan#Archive()
 command! -nargs=1 PlanImportAsset :call plan#ImportAsset(<q-args>)
 
 " set up file navigation for notes
